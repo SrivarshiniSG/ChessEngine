@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import SignInForm from './SignInForm'
 import SignUpForm from './SignUpForm'
 import GoogleIcon from './GoogleIcon'
@@ -6,13 +7,23 @@ import GoogleIcon from './GoogleIcon'
 export default function AuthCard() {
   const [tab, setTab]           = useState('signin')
   const [feedback, setFeedback] = useState(null)
+  const navigate                = useNavigate()
 
   function handleGoogleOAuth() {
     setFeedback('Redirecting to Google...')
+    // In production this would kick off the OAuth flow.
+    // For now, simulate success after a short delay.
+    setTimeout(() => navigate('/play-lobby'), 1000)
   }
 
   function handleGuest() {
-    setFeedback('Guest session initialized. Loading Bullet & Blitz lobby...')
+    setFeedback('Guest session initialized. Loading lobby...')
+    setTimeout(() => navigate('/play-lobby'), 800)
+  }
+
+  // Called by SignInForm / SignUpForm on successful submit
+  function handleAuthSuccess() {
+    navigate('/play-lobby')
   }
 
   return (
@@ -56,8 +67,8 @@ export default function AuthCard() {
 
         {/* Auth form */}
         {tab === 'signin'
-          ? <SignInForm  onFeedback={setFeedback} />
-          : <SignUpForm  onFeedback={setFeedback} />
+          ? <SignInForm  onFeedback={setFeedback} onSuccess={handleAuthSuccess} />
+          : <SignUpForm  onFeedback={setFeedback} onSuccess={handleAuthSuccess} />
         }
 
         {/* Inline feedback */}

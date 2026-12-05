@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
-export default function SignUpForm({ onFeedback }) {
+export default function SignUpForm({ onFeedback, onSuccess }) {
   const [pwdVisible, setPwdVisible] = useState(false)
 
   function handleSubmit(e) {
     e.preventDefault()
     onFeedback('Account created & JWT issued. Entering arena...')
+    setTimeout(() => onSuccess(), 800)
   }
 
   return (
