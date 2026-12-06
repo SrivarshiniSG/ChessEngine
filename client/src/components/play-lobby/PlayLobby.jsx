@@ -286,7 +286,7 @@ export default function PlayLobby() {
 
         {/* Footer */}
         <footer className="pl-footer">
-          © 2025 ChessEngine. All rights reserved.
+          © {new Date().getFullYear()} ChessEngine. All rights reserved.
         </footer>
       </main>
 

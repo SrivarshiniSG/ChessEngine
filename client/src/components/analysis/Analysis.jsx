@@ -138,16 +138,16 @@ export default function Analysis() {
 
         {/* Top bar */}
         <div className="an-top-bar">
-          <div className="an-engine-badge">
+          {/* <div className="an-engine-badge">
             <span className="material-symbols-outlined">memory</span>
             <span>STOCKFISH 16.1 NNUE</span>
-          </div>
+          </div> */}
           <div className="an-top-title">
             <h2 className="an-title">Post-Game Accuracy Analysis</h2>
             <span className="an-opening">/ Sicilian Defense: Najdorf</span>
           </div>
           <div className="an-top-actions">
-            <span className="an-top-badge">Blitz 3+2</span>
+            {/* <span className="an-top-badge">Blitz 3+2</span> */}
             <span className="an-top-result">1-0 White Wins</span>
             <button type="button" className="an-flip-btn" onClick={() => setFlipped(f => !f)}>
               <span className="material-symbols-outlined">flip</span>Flip Board
@@ -226,13 +226,6 @@ export default function Analysis() {
           </div>
         </div>
 
-        <footer className="an-footer">
-          © 2025 ChessEngine. All rights reserved.
-          <span className="an-footer-links">
-            <span>Real-Time Multiplayer Chess</span>
-            <span>Low-Latency Telemetry</span>
-          </span>
-        </footer>
       </main>
     </div>
   )

@@ -125,7 +125,7 @@
 .an-flip-btn:hover { border-color: var(--color-primary); color: var(--color-on-surface); }
 .an-flip-btn .material-symbols-outlined { font-size: 15px; }
 
-/* ── Two-column layout — fills remaining height ─────────── */
+/* ── Two-column layout — board centred, panel to the right */
 /* Board column is square (height-driven). Panel fills rest.  */
 .an-layout {
   flex: 1;
@@ -134,13 +134,13 @@
   flex-direction: row;
   gap: 14px;
   align-items: stretch;
+  justify-content: center;
 }
 
 /* ── Board column — square, height-driven ───────────────── */
 .an-col-board {
   flex: 0 0 auto;
   height: 100%;
-  aspect-ratio: 1 / 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -149,8 +149,8 @@
 /* ── Panel column — fills remaining space ───────────────── */
 .an-col-panel {
   flex: 1;
-  min-width: 260px;
-  max-width: 340px;
+  min-width: 300px;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -243,12 +243,29 @@
   font-family: var(--font-mono);
   font-size: 28px;
   font-weight: 700;
-  color: var(--color-on-surface);
+  color: var(--color-on-surface-variant);
   letter-spacing: -0.02em;
   line-height: 1;
   min-width: 80px;
   text-align: right;
   flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-container-high);
+  position: relative;
+  overflow: hidden;
+}
+
+.an-clock--active {
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface);
+}
+
+.an-clock-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background-color: var(--color-primary-container);
 }
 
 /* ── Chess board — fills ALL remaining column height ─────── */
@@ -256,6 +273,8 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
+  aspect-ratio: 1 / 1;
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -541,23 +560,7 @@
 .an-tag--brilliant { background-color: rgba(175,122,255,0.18); color: #af7aff; }
 
 /* ── Footer ─────────────────────────────────────────────── */
-.an-footer {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--color-on-surface-variant);
-  padding: 5px 0 7px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
-.an-footer-links {
-  display: flex;
-  gap: var(--space-lg);
-}
 
 /* ── Tablet (≤ 960px): stack vertically ─────────────────── */
 @media (max-width: 960px) {
@@ -575,8 +578,8 @@
   .an-board-wrap {
     flex: none;
     width: 100%;
-    aspect-ratio: 1 / 1;
     height: auto;
+    aspect-ratio: 1 / 1;
   }
   .an-col-panel {
     max-width: 100%;
@@ -587,6 +590,10 @@
 }
 
 @media (max-width: 600px) {
+  .an-main {
+    padding-top: 72px;
+    padding-bottom: 76px;
+  }
   .an-title   { font-size: 14px; }
   .an-clock   { font-size: 20px; }
   .an-accuracy-row { grid-template-columns: 1fr; }

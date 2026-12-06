@@ -20,7 +20,7 @@
   overflow: hidden;
 }
 
-/* ── Two-column layout ──────────────────────────────────── */
+/* ── Two-column layout — board centred, panel to the right */
 /* Board column is square (height-driven). Panel fills rest. */
 .lm-layout {
   flex: 1;
@@ -29,29 +29,22 @@
   flex-direction: row;
   gap: 14px;
   align-items: stretch;
+  justify-content: center;
 }
 
-/* ── Board column ───────────────────────────────────────── */
-/* Width equals the layout height so the column is square.  */
+/* ── Board column — square, height-driven ───────────────── */
 .lm-col-board {
   flex: 0 0 auto;
-  /* height comes from the flex parent stretching */
   height: 100%;
-  /* width = height → perfect square */
-  width: 100%;
-  max-width: 100%;
-  /* But we also cap it so it never exceeds available height */
-  aspect-ratio: 1 / 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-/* ── Panel column — fills remaining space ───────────────── */
+/* ── Panel column — fixed width, fills remaining space ───── */
 .lm-col-panel {
-  flex: 1;
-  min-width: 220px;
-  max-width: 280px;
+  flex: 0 0 320px;
+  width: 320px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -196,20 +189,38 @@
   font-family: var(--font-mono);
   font-size: 26px;
   font-weight: 700;
-  color: var(--color-on-surface);
+  color: var(--color-on-surface-variant);
   letter-spacing: -0.02em;
   line-height: 1;
   min-width: 76px;
   text-align: right;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-container-high);
+  position: relative;
+  overflow: hidden;
 }
-.lm-clock--active { color: var(--color-primary-fixed); }
+
+.lm-clock--active {
+  background-color: var(--color-surface-bright);
+  color: var(--color-on-surface);
+}
+
+.lm-clock-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background-color: var(--color-primary-container);
+}
 
 /* ── Board wrap — fills everything between the two player bars */
 .lm-board-wrap {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  /* center the react-chessboard fixed-pixel div */
+  aspect-ratio: 1 / 1;
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -237,6 +248,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
 }
 
 .lm-opening-eco {
@@ -247,21 +259,16 @@
   flex-shrink: 0;
 }
 
-.lm-time-label {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: flex-end;
-}
-
 .lm-tl-badge {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  padding: 3px 10px;
+  padding: 2px 7px;
   border-radius: var(--radius-sm);
   background-color: rgba(73,151,208,0.12);
   color: var(--color-primary);
+  flex-shrink: 0;
 }
 
 /* Move history — takes all leftover panel height */
@@ -442,24 +449,9 @@
 }
 
 /* ── Footer ─────────────────────────────────────────────── */
-.lm-footer {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--color-on-surface-variant);
-  padding: 5px 0 7px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
-.lm-footer-links {
-  display: flex;
-  gap: var(--space-lg);
-}
 
+/* ── Mobile (≤ 860px) ───────────────────────────────────── */
 /* ── Mobile (≤ 860px) ───────────────────────────────────── */
 @media (max-width: 860px) {
   .lm-page  { height: auto; overflow: auto; }
@@ -476,17 +468,38 @@
   .lm-board-wrap {
     flex: none;
     width: 100%;
-    aspect-ratio: 1 / 1;
     height: auto;
+    aspect-ratio: 1 / 1;
   }
   .lm-col-panel {
+    width: 100%;
     max-width: 100%;
     overflow: visible;
   }
   .lm-move-history { max-height: 200px; }
 }
 
+@media (max-width: 600px) {
+  .lm-main {
+    padding-top: 72px;
+    padding-bottom: 76px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .lm-col-panel {
+    margin-bottom: 76px;
+    width: 100%;
+  }
+  .lm-move-history {
+    max-height: 180px;
+  }
+}
+
 @media (max-width: 480px) {
   .lm-clock       { font-size: 20px; }
   .lm-player-name { font-size: 12px; }
+  .lm-move-history {
+    max-height: 150px;
+  }
 }
+

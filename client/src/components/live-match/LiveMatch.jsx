@@ -63,7 +63,10 @@ function PlayerBar({ name, badge, elo, ping, time, material, isBottom, isActive 
         <span className="lm-ping">
           <span className="material-symbols-outlined">wifi</span>{ping}
         </span>
-        <div className={`lm-clock${isActive ? ' lm-clock--active' : ''}`}>{time}</div>
+        <div className={`lm-clock${isActive ? ' lm-clock--active' : ''}`}>
+          {time}
+          {isActive && <div className="lm-clock-bar" />}
+        </div>
       </div>
     </div>
   )
@@ -213,9 +216,7 @@ export default function LiveMatch() {
             <div className="lm-opening-bar">
               <span className="lm-opening-name">Sicilian Defense: Najdorf</span>
               <span className="lm-opening-eco">ECO B90</span>
-            </div>
-            <div className="lm-time-label">
-              <span className="lm-tl-badge">5+2 BLITZ</span>
+              <span className="lm-tl-badge">5+2</span>
             </div>
             <MoveHistory />
             <MatchControls />
@@ -223,13 +224,6 @@ export default function LiveMatch() {
           </div>
         </div>
 
-        <footer className="lm-footer">
-          © 2025 ChessEngine. All rights reserved.
-          <span className="lm-footer-links">
-            <span>Real-Time Multiplayer Chess</span>
-            <span>Low-Latency Telemetry</span>
-          </span>
-        </footer>
       </main>
     </div>
   )
