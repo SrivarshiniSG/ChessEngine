@@ -1,4 +1,4 @@
-/* Shared NavBar — tokens mirror auth.css */
+/* Shared NavBar */
 .nb-navbar {
   position: sticky;
   top: 0;
@@ -16,6 +16,9 @@
 .nb-left { flex-shrink: 0; }
 
 .nb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-headline);
   font-size: 17px;
   font-weight: 700;
@@ -23,6 +26,14 @@
   letter-spacing: -0.01em;
   cursor: pointer;
   user-select: none;
+}
+
+.nb-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(73,151,208,0.35));
 }
 
 .nb-center {
@@ -53,10 +64,6 @@
   color: var(--color-on-primary);
   font-weight: 600;
 }
-.nb-link--active:hover {
-  background-color: var(--color-primary-fixed);
-  color: var(--color-on-primary);
-}
 
 .nb-right {
   display: flex;
@@ -85,11 +92,11 @@
 .nb-icon-btn .material-symbols-outlined { font-size: 22px; }
 
 .nb-guest-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-on-surface);
 }
 
 .nb-avatar-btn {
@@ -101,17 +108,185 @@
   border-radius: var(--radius-full);
   border: 1px solid var(--color-outline-variant);
   background-color: var(--color-surface-container-high);
-  color: var(--color-on-surface-variant);
   cursor: pointer;
   transition: var(--transition-colors);
+  padding: 0;
 }
 .nb-avatar-btn:hover {
   border-color: var(--color-primary);
+}
+
+.nb-avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Mobile page title - hidden on desktop */
+.nb-mobile-title {
+  display: none;
+}
+
+.nb-mobile-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.nb-mobile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nb-mobile-page {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-on-surface);
 }
-.nb-avatar-btn .material-symbols-outlined { font-size: 22px; }
+
+.nb-mobile-brand {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* Bottom nav - hidden on desktop */
+.nb-bottom-nav {
+  display: none;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Mobile Layout (≤600px)
+   ════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 600px) {
-  .nb-navbar  { padding: 0 var(--space-md); }
-  .nb-center  { display: none; }
+  /* Top navbar - simplified */
+  .nb-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 8px 12px;
+    height: 56px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Show only logo + brand on left */
+  .nb-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nb-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .nb-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Hide center nav from top */
+  .nb-center {
+    display: none;
+  }
+
+  /* Show only notifications + avatar on right */
+  .nb-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .nb-guest-label {
+    display: none;
+  }
+
+  .nb-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nb-icon-btn .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .nb-avatar-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nb-avatar-img {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* ──────────────────────────────────────
+     Bottom navigation with icons
+     ────────────────────────────────────── */
+  
+  .nb-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    justify-content: space-around;
+    align-items: flex-start;
+    background-color: var(--color-surface-container-low);
+    border-top: 1px solid var(--color-outline-variant);
+    height: 68px;
+    padding-top: 8px;
+    z-index: 99;
+  }
+
+  .nb-bottom-nav .nb-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    font-size: 11px;
+    color: var(--color-on-surface-variant);
+    min-width: 60px;
+    white-space: normal;
+  }
+
+  .nb-bottom-nav .nb-link::before {
+    content: '';
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    height: 24px;
+  }
+
+  .nb-bottom-nav .nb-link[data-path="play-lobby"]::before { content: '🎮'; }
+  .nb-bottom-nav .nb-link[data-path="live-match"]::before { content: '⚔️'; }
+  .nb-bottom-nav .nb-link[data-path="spectate"]::before { content: '👁️'; }
+  .nb-bottom-nav .nb-link[data-path="analysis"]::before { content: '📊'; }
+  .nb-bottom-nav .nb-link[data-path="profile"]::before { content: '👤'; }
+
+  .nb-bottom-nav .nb-link--active {
+    background-color: transparent;
+    color: var(--color-primary);
+  }
+
+  .nb-bottom-nav .nb-link--active::before {
+    color: var(--color-primary);
+  }
 }

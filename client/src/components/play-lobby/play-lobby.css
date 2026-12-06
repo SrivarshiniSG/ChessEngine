@@ -1,6 +1,3 @@
-/* ── Play Lobby — uses the same design tokens as auth.css ── */
-
-/* Token re-declaration (matches auth.css exactly) */
 :root {
   --color-primary:                   #4997D0;
   --color-primary-fixed:             #91ccff;
@@ -970,14 +967,16 @@
 }
 
 @media (max-width: 600px) {
+  .pl-main {
+    padding: var(--space-md);
+    padding-top: 72px;
+    padding-bottom: 76px;
+  }
   .pl-navbar {
     padding: 0 var(--space-md);
   }
   .pl-navbar-center {
     display: none;
-  }
-  .pl-main {
-    padding: var(--space-md);
   }
   .pl-tc-grid {
     grid-template-columns: 1fr 1fr;

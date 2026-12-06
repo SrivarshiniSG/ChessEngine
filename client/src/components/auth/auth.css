@@ -1,41 +1,4 @@
-:root {
-  --color-primary:                   #4997D0;
-  --color-primary-fixed:             #91ccff;
-  --color-primary-container:         #184970;
-  --color-on-primary:                #001e31;
-  --color-secondary:                 #ffb95f;
-  --color-on-secondary:              #472a00;
-  --color-surface:                   #0b1326;
-  --color-surface-bright:            #31394d;
-  --color-surface-container-lowest:  #060e20;
-  --color-surface-container-low:     #131b2e;
-  --color-surface-container:         #171f33;
-  --color-surface-container-high:    #222a3d;
-  --color-surface-container-highest: #2d3449;
-  --color-on-surface:                #dae2fd;
-  --color-on-surface-variant:        #bbcabf;
-  --color-outline:                   #86948a;
-  --color-outline-variant:           #3c4a42;
-  --color-error:                     #ffb4ab;
-
-  --font-headline: 'Space Grotesk', sans-serif;
-  --font-body:     'Inter', sans-serif;
-  --font-mono:     'JetBrains Mono', monospace;
-
-  --radius-sm:   4px;
-  --radius-md:   8px;
-  --radius-lg:   12px;
-  --radius-full: 999px;
-
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-
-  --transition-colors: color 0.15s ease, background-color 0.15s ease,
-                       border-color 0.15s ease;
-}
+/* Design tokens live in src/index.css */
 
 /* ── Auth Page ───────────────────────────────────────────── */
 .auth-page {
