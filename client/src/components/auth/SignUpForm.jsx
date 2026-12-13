@@ -1,12 +1,19 @@
 import { useState } from 'react'
+import { apiRequest, saveSession } from '../../auth'
 
 export default function SignUpForm({ onFeedback, onSuccess }) {
   const [pwdVisible, setPwdVisible] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   function handleSubmit(e) {
     e.preventDefault()
-    onFeedback('Account created & JWT issued. Entering arena...')
-    setTimeout(() => onSuccess(), 800)
+    const form = new FormData(e.currentTarget)
+    setBusy(true)
+    onFeedback('Creating your account…')
+    apiRequest('/auth/signup', { method: 'POST', body: JSON.stringify({ username: form.get('username'), email: form.get('email'), password: form.get('password') }) })
+      .then(session => { saveSession(session); onFeedback('Account created. Entering the arena…'); onSuccess() })
+      .catch(error => onFeedback(error.message))
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -20,6 +27,10 @@ export default function SignUpForm({ onFeedback, onSuccess }) {
           <span className="material-symbols-outlined field-icon">person</span>
           <input
             id="signup-handle"
+            name="username"
+            required
+            minLength={3}
+            maxLength={24}
             type="text"
             placeholder="GM_Magnus99"
             className="field-input"
@@ -36,6 +47,7 @@ export default function SignUpForm({ onFeedback, onSuccess }) {
           <span className="material-symbols-outlined field-icon">mail</span>
           <input
             id="signup-email"
+            name="email"
             type="email"
             placeholder="player@grandmaster.arena"
             required
@@ -56,6 +68,7 @@ export default function SignUpForm({ onFeedback, onSuccess }) {
           <span className="material-symbols-outlined field-icon">lock</span>
           <input
             id="signup-password"
+            name="password"
             type={pwdVisible ? 'text' : 'password'}
             placeholder="••••••••••••"
             required
@@ -83,7 +96,7 @@ export default function SignUpForm({ onFeedback, onSuccess }) {
         <a href="#" className="link-secondary">Fair Play Policy</a>.
       </p>
 
-      <button type="submit" className="form-submit">
+      <button type="submit" className="form-submit" disabled={busy}>
         <span className="material-symbols-outlined" style={{ fontSize: 20 }}>person_add</span>
         <span>Create Account</span>
         <span className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_forward</span>

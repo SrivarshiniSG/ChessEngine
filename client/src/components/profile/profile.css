@@ -6,6 +6,23 @@
   color: var(--color-on-surface);
 }
 
+.profile-edit-form {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+.profile-edit-form label { display: grid; gap: 6px; color: inherit; }
+.profile-edit-form input { padding: 10px; min-width: 220px; }
+.profile-edit-form button { padding: 10px 16px; cursor: pointer; }
+.profile-error { max-width: 900px; margin: 12px auto; color: #ff8a8a; }
+
 .profile-main {
   width: 100%;
   padding-top: 64px; /* NavBar height */

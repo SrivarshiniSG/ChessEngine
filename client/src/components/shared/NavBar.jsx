@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
+import { clearSession, USERNAME_KEY } from '../../auth'
 import './navbar.css'
 
 const NAV_LINKS = [
@@ -13,7 +14,8 @@ export default function NavBar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  const avatarUrl = 'https://pbs.twimg.com/media/F_tYP7QacAAY_1p?format=webp&name=large'
+  const username = localStorage.getItem(USERNAME_KEY) || 'Player'
+  const avatarUrl = 'https://placehold.co/80x80?text=Chess'
   const currentPage = NAV_LINKS.find(link => link.path === pathname)?.label || 'ChessEngine'
 
   return (
@@ -56,10 +58,11 @@ export default function NavBar() {
           <button type="button" className="nb-icon-btn" aria-label="Notifications">
             <span className="material-symbols-outlined">notifications</span>
           </button>
-          <span className="nb-guest-label">Hi, Leo Das &nbsp;</span>
-          <button type="button" className="nb-avatar-btn" aria-label="Profile" onClick={() => navigate('/profile')}>
+          <span className="nb-guest-label">Hi, {username} &nbsp;</span>
+          <button type="button" className="nb-avatar-btn" aria-label="Profile" onClick={() => navigate(`/${encodeURIComponent(username)}`)}>
             <img src={avatarUrl} alt="Profile" className="nb-avatar-img" />
           </button>
+          <button type="button" className="nb-link" onClick={() => { clearSession(); navigate('/', { replace: true }) }}>Sign out</button>
         </div>
       </nav>
 

@@ -10,15 +10,11 @@ export default function AuthCard() {
   const navigate                = useNavigate()
 
   function handleGoogleOAuth() {
-    setFeedback('Redirecting to Google...')
-    // In production this would kick off the OAuth flow.
-    // For now, simulate success after a short delay.
-    setTimeout(() => navigate('/play-lobby'), 1000)
+    setFeedback('Google sign-in is not configured yet. Use email and password.')
   }
 
   function handleGuest() {
-    setFeedback('Guest session initialized. Loading lobby...')
-    setTimeout(() => navigate('/play-lobby'), 800)
+    setFeedback('Create an account or sign in to enter the arena.')
   }
 
   // Called by SignInForm / SignUpForm on successful submit

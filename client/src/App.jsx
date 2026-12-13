@@ -5,6 +5,11 @@ import LiveMatch  from './components/live-match/LiveMatch'
 import Analysis   from './components/analysis/Analysis'
 import Spectate   from './components/spectate/Spectate'
 import Profile    from './components/profile/Profile'
+import ProtectedRoute from './components/auth/ProtectedRoute'
+
+function Protected({ children }) {
+  return <ProtectedRoute>{children}</ProtectedRoute>
+}
 
 export default function App() {
   return (
@@ -14,11 +19,13 @@ export default function App() {
         <Route path="/"            element={<AuthPage />} />
 
         {/* Main app routes */}
-        <Route path="/play-lobby"  element={<PlayLobby />} />
-        <Route path="/live-match"  element={<LiveMatch />} />
-        <Route path="/analysis"    element={<Analysis />} />
-        <Route path="/spectate"    element={<Spectate />} />
-        <Route path="/profile"     element={<Profile />} />
+        <Route path="/play-lobby"  element={<Protected><PlayLobby /></Protected>} />
+        <Route path="/live-match"  element={<Protected><LiveMatch /></Protected>} />
+        <Route path="/analysis"    element={<Protected><Analysis /></Protected>} />
+        <Route path="/spectate"    element={<Protected><Spectate /></Protected>} />
+        <Route path="/profile/:username" element={<Profile />} />
+        <Route path="/profile"     element={<Protected><Profile /></Protected>} />
+        <Route path="/:username"   element={<Profile />} />
 
         {/* Catch-all */}
         <Route path="*"            element={<Navigate to="/" replace />} />

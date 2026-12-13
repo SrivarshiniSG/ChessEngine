@@ -1,11 +1,19 @@
 import { useState } from 'react'
+import { apiRequest, saveSession } from '../../auth'
 
-export default function SignInForm({ onFeedback }) {
+export default function SignInForm({ onFeedback, onSuccess }) {
   const [pwdVisible, setPwdVisible] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   function handleSubmit(e) {
     e.preventDefault()
-    onFeedback('JWT token issued. Connecting to matchmaking...')
+    const form = new FormData(e.currentTarget)
+    setBusy(true)
+    onFeedback('Signing in…')
+    apiRequest('/auth/signin', { method: 'POST', body: JSON.stringify({ email: form.get('email'), password: form.get('password') }) })
+      .then(session => { saveSession(session); onFeedback('Signed in. Loading the arena…'); onSuccess() })
+      .catch(error => onFeedback(error.message))
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -19,6 +27,7 @@ export default function SignInForm({ onFeedback }) {
           <span className="material-symbols-outlined field-icon">mail</span>
           <input
             id="signin-email"
+            name="email"
             type="email"
             placeholder="player@grandmaster.arena"
             required
@@ -39,6 +48,7 @@ export default function SignInForm({ onFeedback }) {
           <span className="material-symbols-outlined field-icon">lock</span>
           <input
             id="signin-password"
+            name="password"
             type={pwdVisible ? 'text' : 'password'}
             placeholder="••••••••••••"
             required
@@ -57,7 +67,7 @@ export default function SignInForm({ onFeedback }) {
         </div>
       </div>
 
-      <button type="submit" className="form-submit">
+      <button type="submit" className="form-submit" disabled={busy}>
         <span>Sign In to Arena</span>
         <span className="material-symbols-outlined" style={{ fontSize: 20 }}>arrow_forward</span>
       </button>

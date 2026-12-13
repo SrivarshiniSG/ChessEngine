@@ -1,96 +1,75 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
 import NavBar from '../shared/NavBar'
+import { apiRequest, TOKEN_KEY, USERNAME_KEY } from '../../auth'
 import './profile.css'
 
-const CHART_DATA = {
-  bullet: {
-    points: [
-      { x: 0,   y: 140 },
-      { x: 75,  y: 128 },
-      { x: 150, y: 135 },
-      { x: 225, y: 118 },
-      { x: 300, y: 110 },
-      { x: 375, y: 100 },
-      { x: 450, y: 92  },
-      { x: 525, y: 85  },
-      { x: 600, y: 75  },
-    ],
-    elo: '1895',
-    delta: '+14 ELO (30d)',
-    peak: 'PEAK: 1920',
-  },
-  blitz: {
-    points: [
-      { x: 0,   y: 130 },
-      { x: 75,  y: 115 },
-      { x: 150, y: 122 },
-      { x: 225, y: 95  },
-      { x: 300, y: 88  },
-      { x: 375, y: 65  },
-      { x: 450, y: 72  },
-      { x: 525, y: 42  },
-      { x: 600, y: 30  },
-    ],
-    elo: '1940',
-    delta: '+64 ELO (30d)',
-    peak: 'PEAK: 1968',
-  },
-  rapid: {
-    points: [
-      { x: 0,   y: 110 },
-      { x: 75,  y: 105 },
-      { x: 150, y: 95  },
-      { x: 225, y: 85  },
-      { x: 300, y: 90  },
-      { x: 375, y: 75  },
-      { x: 450, y: 60  },
-      { x: 525, y: 50  },
-      { x: 600, y: 40  },
-    ],
-    elo: '2012',
-    delta: '+31 ELO (30d)',
-    peak: 'PEAK: 2035',
-  },
-  classical: {
-    points: [
-      { x: 0,   y: 120 },
-      { x: 75,  y: 115 },
-      { x: 150, y: 118 },
-      { x: 225, y: 112 },
-      { x: 300, y: 108 },
-      { x: 375, y: 105 },
-      { x: 450, y: 102 },
-      { x: 525, y: 100 },
-      { x: 600, y: 98  },
-    ],
-    elo: '1980',
-    delta: '+0 ELO (30d)',
-    peak: 'PEAK: 2010',
-  },
+const EMPTY_CHART = {
+  points: [{ x: 0, y: 145 }, { x: 600, y: 145 }],
+  elo: '—', delta: 'No rated games yet', peak: 'PEAK: —',
 }
 
 export default function Profile() {
+  const { username: routeUsername } = useParams()
+  const username = routeUsername || localStorage.getItem(USERNAME_KEY)
+  const token = localStorage.getItem(TOKEN_KEY)
+  const isEditAllowed = Boolean(token && localStorage.getItem(USERNAME_KEY) === username)
+  const [player, setPlayer] = useState(null)
+  const [matchHistory, setMatchHistory] = useState([])
+  const [profileError, setProfileError] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [avatarDraft, setAvatarDraft] = useState('')
   const [format, setFormat] = useState('blitz')
   const [historyFilter, setHistoryFilter] = useState('all')
 
-  const formatTabs = [
-    { key: 'bullet',    label: 'Bullet',    rating: '1895', delta: '+14' },
-    { key: 'blitz',     label: 'Blitz',     rating: '1940', delta: '+64' },
-    { key: 'rapid',     label: 'Rapid',     rating: '2012', delta: '+31' },
-    { key: 'classical', label: 'Classical', rating: '1980', delta: '+0'  },
-  ]
+  useEffect(() => {
+    if (!username) return
+    apiRequest(`/players/${encodeURIComponent(username)}`)
+      .then(({ player: result }) => {
+        setPlayer(result)
+        setNameDraft(result.name || result.username)
+        setAvatarDraft(result.avatar || '')
+      })
+      .catch(error => setProfileError(error.message))
+    apiRequest(`/players/${encodeURIComponent(username)}/games`)
+      .then(({ games }) => setMatchHistory(games.map(game => {
+        const [minutes = '0'] = String(game.timeControl || '0+0').split('+')
+        const totalSeconds = Number(minutes) * 60
+        const timeType = totalSeconds < 180 ? 'Bullet' : totalSeconds < 600 ? 'Blitz' : totalSeconds < 1800 ? 'Rapid' : 'Classical'
+        return { ...game, timeFormat: game.timeControl, timeType, rating: '—', accuracy: game.accuracy == null ? '—' : `${game.accuracy}%` }
+      })))
+      .catch(() => setMatchHistory([]))
+  }, [username])
 
-  const matchHistory = [
-    { opponent: 'A_Volkov',      title: 'GM',  rating: 2015, timeFormat: '3+2',  timeType: 'Blitz',  result: 'win',  accuracy: '93.4%' },
-    { opponent: 'SilentKnight92',title: 'IM',  rating: 1865, timeFormat: '1+0',  timeType: 'Bullet', result: 'loss', accuracy: '81.2%' },
-    { opponent: 'S_Nakamura',    title: 'IM',  rating: 1952, timeFormat: '10+0', timeType: 'Rapid',  result: 'draw', accuracy: '91.8%' },
-    { opponent: 'E_Kovacs',      title: 'PRO', rating: 1910, timeFormat: '3+2',  timeType: 'Blitz',  result: 'win',  accuracy: '89.5%' },
-  ]
+  async function saveProfile(event) {
+    event.preventDefault()
+    try {
+      const { player: updated } = await apiRequest(`/players/${encodeURIComponent(username)}`, {
+        method: 'PATCH', token, body: JSON.stringify({ name: nameDraft, avatar: avatarDraft }),
+      })
+      setPlayer(current => ({ ...current, ...updated }))
+      setEditing(false)
+      setProfileError('')
+    } catch (error) { setProfileError(error.message) }
+  }
 
-  const chart = CHART_DATA[format]
+  if (!username) return <Navigate to="/" replace />
+
+  const ratingFor = key => player?.ratings?.[key] || { rating: 1200, games: 0, wins: 0, losses: 0, draws: 0, peak: 1200 }
+  const formatTabs = ['bullet', 'blitz', 'rapid', 'classical'].map(key => ({
+    key, label: key[0].toUpperCase() + key.slice(1), rating: ratingFor(key).rating,
+    delta: `${ratingFor(key).games} games`,
+  }))
+  const chart = EMPTY_CHART
   const pathData = `M${chart.points.map(p => `${p.x},${p.y}`).join(' L')} L600,160 L0,160 Z`
   const lineData = `M${chart.points.map(p => `${p.x},${p.y}`).join(' L')}`
   const lastPoint = chart.points[chart.points.length - 1]
+  const totalGames = player?.totalGamesPlayed || 0
+  const wins = player?.wins || 0
+  const losses = player?.losses || 0
+  const draws = player?.draws || 0
+  const winRate = totalGames ? ((wins / totalGames) * 100).toFixed(1) : '0.0'
 
   const getTimeIcon = (timeType) => {
     switch (timeType) {
@@ -125,8 +104,8 @@ export default function Profile() {
               <div className="profile-header-left">
                 <div className="profile-avatar-container">
                   <img 
-                    src="https://pbs.twimg.com/media/F_tYP7QacAAY_1p?format=webp&name=large"
-                    alt="Leo Das Avatar"
+                    src={player?.avatar || 'https://placehold.co/160x160?text=Chess'}
+                    alt={`${player?.name || username} avatar`}
                     className="profile-avatar"
                   />
                   <span className="profile-avatar-badge">ONLINE</span>
@@ -134,65 +113,71 @@ export default function Profile() {
 
                 <div className="profile-info">
                   <div className="profile-name-row">
-                    <span className="profile-title-badge im">IM</span>
-                    <h1 className="profile-username">Leo Das</h1>
+                    {player?.title && <span className="profile-title-badge im">{player.title}</span>}
+                    <h1 className="profile-username">{player?.name || player?.username || username}</h1>
                   </div>
-                  <p className="profile-meta">Username: leodas • Country: India</p>
+                  <p className="profile-meta">Username: {player?.username || username}</p>
                   <div className="profile-badges">
-                    <span className="profile-badge verified">
-                      <span className="material-symbols-outlined">verified</span>
-                      Verified Fair-Play
-                    </span>
                     <span className="profile-badge">
                       <span className="material-symbols-outlined">schedule</span>
-                      Member since 2022
+                      Member since {player?.createdAt ? new Date(player.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '…'}
                     </span>
                   </div>
                 </div>
               </div>
+
+              {isEditAllowed && <button type="button" className="form-submit" onClick={() => setEditing(value => !value)}>{editing ? 'Cancel edit' : 'Edit profile'}</button>}
 
               {/* Right: Stats Cards */}
               <div className="profile-stats-cards">
                 <div className="stat-card">
                   <span className="stat-label">Current Rating</span>
                   <div className="stat-value-row">
-                    <span className="stat-value">1940</span>
+                    <span className="stat-value">{ratingFor(format).rating}</span>
                     <span className="stat-unit">ELO</span>
                   </div>
-                  <span className="stat-change">+28 this week</span>
+                  <span className="stat-change">Peak {ratingFor(format).peak}</span>
                 </div>
 
                 <div className="stat-card">
                   <span className="stat-label">Win Percentage</span>
                   <div className="stat-value-row">
-                    <span className="stat-value">62.4%</span>
+                    <span className="stat-value">{winRate}%</span>
                     <svg className="stat-circle-chart" viewBox="0 0 36 36">
                       <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3"></circle>
-                      <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeDasharray="94.2" strokeDashoffset="35.4" strokeLinecap="round" strokeWidth="3"></circle>
+                      <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeDasharray="94.2" strokeDashoffset={94.2 - (94.2 * Number(winRate) / 100)} strokeLinecap="round" strokeWidth="3"></circle>
                     </svg>
                   </div>
-                  <span className="stat-footnote">925W / 412L / 145D</span>
+                  <span className="stat-footnote">{wins}W / {losses}L / {draws}D</span>
                 </div>
 
                 <div className="stat-card">
                   <span className="stat-label">Avg Accuracy</span>
                   <div className="stat-value-row">
-                    <span className="stat-value secondary">88.7%</span>
+                    <span className="stat-value secondary">{player?.averageAccuracy || 0}%</span>
                   </div>
-                  <span className="stat-footnote">Top 4%</span>
+                  <span className="stat-footnote">Average accuracy</span>
                 </div>
 
                 <div className="stat-card">
                   <span className="stat-label">Total Games</span>
                   <div className="stat-value-row">
-                    <span className="stat-value">1,482</span>
+                    <span className="stat-value">{totalGames.toLocaleString()}</span>
                   </div>
-                  <span className="stat-footnote">42h 18m played</span>
+                  <span className="stat-footnote">Across all time controls</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        {editing && isEditAllowed && <form className="profile-edit-form" onSubmit={saveProfile}>
+          <label>Name <input value={nameDraft} onChange={event => setNameDraft(event.target.value)} maxLength={60} /></label>
+          <label>Avatar URL <input value={avatarDraft} onChange={event => setAvatarDraft(event.target.value)} maxLength={2048} type="url" /></label>
+          <button type="submit">Save profile</button>
+        </form>}
+        {profileError && <p role="alert" className="profile-error">{profileError}</p>}
+        {!player && !profileError && <p className="profile-loading">Loading player profile…</p>}
 
         {/* Rating Progression Section - Full Width */}
         <section className="profile-content-section">
@@ -309,7 +294,7 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="history-table-wrapper">
+          {matchHistory.length === 0 ? <p className="profile-empty-history">No completed games yet.</p> : <div className="history-table-wrapper">
             <table className="history-table">
               <colgroup>
                 <col style={{ width: '30%' }} />
@@ -371,7 +356,7 @@ export default function Profile() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </section>
 
         {/* Footer */}
