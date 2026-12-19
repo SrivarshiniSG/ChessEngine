@@ -6,6 +6,7 @@ import Analysis   from './components/analysis/Analysis'
 import Spectate   from './components/spectate/Spectate'
 import Profile    from './components/profile/Profile'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './components/auth/AuthActionPage'
 
 function Protected({ children }) {
   return <ProtectedRoute>{children}</ProtectedRoute>
@@ -17,6 +18,9 @@ export default function App() {
       <Routes>
         {/* Auth — landing page */}
         <Route path="/"            element={<AuthPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         {/* Main app routes */}
         <Route path="/play-lobby"  element={<Protected><PlayLobby /></Protected>} />

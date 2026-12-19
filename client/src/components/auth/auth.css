@@ -163,6 +163,11 @@
 .auth-google-btn:active {
   transform: scale(0.99);
 }
+.auth-google-login {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
 .auth-google-icon {
   width: 20px;
   height: 20px;
@@ -242,6 +247,19 @@
   color: var(--color-on-surface-variant);
   text-align: center;
   margin: var(--space-sm) var(--space-sm) 0;
+}
+
+.auth-action-back-link {
+  color: var(--color-primary-fixed);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.auth-action-back-link:hover,
+.auth-action-back-link:focus-visible {
+  color: var(--color-on-surface);
+  text-decoration: underline;
 }
 
 /* ── Shared form styles ──────────────────────────────────── */

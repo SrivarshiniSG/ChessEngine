@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { clearSession, USERNAME_KEY } from '../../auth'
+import { apiRequest, clearSession, TOKEN_KEY, USERNAME_KEY } from '../../auth'
 import './navbar.css'
 
 const NAV_LINKS = [
@@ -15,8 +16,24 @@ export default function NavBar() {
   const { pathname } = useLocation()
 
   const username = localStorage.getItem(USERNAME_KEY) || 'Player'
-  const avatarUrl = 'https://placehold.co/80x80?text=Chess'
+  const [avatarUrl, setAvatarUrl] = useState('https://placehold.co/80x80?text=Chess')
   const currentPage = NAV_LINKS.find(link => link.path === pathname)?.label || 'ChessEngine'
+
+  useEffect(() => {
+    function loadAvatar() {
+      const token = localStorage.getItem(TOKEN_KEY)
+      if (!token) {
+        setAvatarUrl('https://placehold.co/80x80?text=Chess')
+        return
+      }
+
+      apiRequest('/auth/me', { token })
+        .then(({ player }) => setAvatarUrl(player.avatar || 'https://placehold.co/80x80?text=Chess'))
+        .catch(() => setAvatarUrl('https://placehold.co/80x80?text=Chess'))
+    }
+
+    loadAvatar()
+  }, [])
 
   return (
     <>

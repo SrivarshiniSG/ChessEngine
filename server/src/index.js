@@ -26,4 +26,4 @@ app.use((error, _req, res, _next) => {
 })
 
 await mongoose.connect(process.env.MONGODB_URI)
-app.listen(port, () => console.log(`ChessEngine API listening on http://localhost:${port}`))
+app.listen(port, () => console.log(`ChessEngine Backend listening on http://localhost:${port}`))
