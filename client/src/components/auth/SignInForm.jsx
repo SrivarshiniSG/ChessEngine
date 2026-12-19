@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { apiRequest, saveSession } from '../../auth'
 
 export default function SignInForm({ onFeedback, onSuccess }) {
   const [pwdVisible, setPwdVisible] = useState(false)
   const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -42,7 +44,13 @@ export default function SignInForm({ onFeedback, onSuccess }) {
           <label htmlFor="signin-password" className="field-label">
             Password
           </label>
-          <button type="button" className="form-forgot">Forgot?</button>
+          <button
+            type="button"
+            className="form-forgot"
+            onClick={() => navigate('/forgot-password')}
+          >
+            Forgot?
+          </button>
         </div>
         <div className="field-input-wrap">
           <span className="material-symbols-outlined field-icon">lock</span>

@@ -66,6 +66,7 @@ export default function Profile() {
   const lineData = `M${chart.points.map(p => `${p.x},${p.y}`).join(' L')}`
   const lastPoint = chart.points[chart.points.length - 1]
   const totalGames = player?.totalGamesPlayed || 0
+  const profileAvatar = player?.avatar || 'https://placehold.co/80x80?text=Chess'
   const wins = player?.wins || 0
   const losses = player?.losses || 0
   const draws = player?.draws || 0
@@ -103,8 +104,8 @@ export default function Profile() {
               {/* Left: Avatar & Info */}
               <div className="profile-header-left">
                 <div className="profile-avatar-container">
-                  <img 
-                    src={player?.avatar || 'https://placehold.co/160x160?text=Chess'}
+                  <img
+                    src={profileAvatar}
                     alt={`${player?.name || username} avatar`}
                     className="profile-avatar"
                   />

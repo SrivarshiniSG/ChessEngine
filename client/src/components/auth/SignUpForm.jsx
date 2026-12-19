@@ -11,7 +11,16 @@ export default function SignUpForm({ onFeedback, onSuccess }) {
     setBusy(true)
     onFeedback('Creating your account…')
     apiRequest('/auth/signup', { method: 'POST', body: JSON.stringify({ username: form.get('username'), email: form.get('email'), password: form.get('password') }) })
-      .then(session => { saveSession(session); onFeedback('Account created. Entering the arena…'); onSuccess() })
+      .then(result => {
+        if (result.token) {
+          saveSession(result)
+          onFeedback('Account created. Entering the arena…')
+          onSuccess()
+          return
+        }
+
+        onFeedback(result.message || 'Check your email to verify your account before signing in.')
+      })
       .catch(error => onFeedback(error.message))
       .finally(() => setBusy(false))
   }

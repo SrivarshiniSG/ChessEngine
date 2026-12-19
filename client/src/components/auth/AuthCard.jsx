@@ -1,17 +1,33 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useGoogleLogin } from '@react-oauth/google'
 import SignInForm from './SignInForm'
 import SignUpForm from './SignUpForm'
 import GoogleIcon from './GoogleIcon'
+import { apiRequest, saveSession } from '../../auth'
 
 export default function AuthCard() {
   const [tab, setTab]           = useState('signin')
   const [feedback, setFeedback] = useState(null)
   const navigate                = useNavigate()
 
-  function handleGoogleOAuth() {
-    setFeedback('Google sign-in is not configured yet. Use email and password.')
+  async function finishGoogleSignIn(accessToken) {
+    try {
+      const session = await apiRequest('/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ accessToken }),
+      })
+      saveSession(session)
+      handleAuthSuccess()
+    } catch (error) {
+      setFeedback(error.message)
+    }
   }
+
+  const startGoogleSignIn = useGoogleLogin({
+    onSuccess: response => finishGoogleSignIn(response.access_token),
+    onError: () => setFeedback('Google sign-in failed. Please try again.'),
+  })
 
   function handleGuest() {
     setFeedback('Create an account or sign in to enter the arena.')
@@ -50,7 +66,17 @@ export default function AuthCard() {
         </div>
 
         {/* Google OAuth */}
-        <button type="button" className="auth-google-btn" onClick={handleGoogleOAuth}>
+        <button
+          type="button"
+          className="auth-google-btn"
+          onClick={() => {
+            if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+              setFeedback('Google sign-in is temporarily unavailable. Please use email and password.')
+              return
+            }
+            startGoogleSignIn()
+          }}
+        >
           <GoogleIcon className="auth-google-icon" />
           <span>Continue with Google</span>
         </button>
